@@ -36,7 +36,7 @@
               <button class="text-button" id="sample-button" type="button">体验示例访谈</button>
             </div>
             <label class="role-picker" for="assessment-role">我的岗位
-              <select id="assessment-role" data-role-picker></select>
+              <select id="assessment-role"></select>
             </label>
           </div>
         </section>
@@ -98,11 +98,9 @@
       </section>
 
       <section class="subpage report-view" id="report-view" aria-labelledby="report-title" hidden>
-        <div class="subpage-head report-head">
-          <div><h1 id="report-title" tabindex="-1">测评报告</h1><p id="report-description"></p></div>
-          <label class="role-picker" for="report-role">按岗位看练习
-            <select id="report-role" data-role-picker></select>
-          </label>
+        <div class="subpage-head">
+          <h1 id="report-title" tabindex="-1">测评报告</h1>
+          <p id="report-description"></p>
         </div>
         <div id="report-content"></div>
         <div class="report-actions">

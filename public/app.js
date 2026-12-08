@@ -119,6 +119,21 @@ function refreshRoleHint() {
   roleHint.textContent = profile?.example ? '例如，你可以' + profile.example : '';
 }
 
+function configureRolePicker(picker, currentRole, onChange) {
+  for (const { value, label } of reportRoles) {
+    const option = element('option', label);
+    option.value = value;
+    picker.append(option);
+  }
+  picker.value = currentRole;
+  picker.addEventListener('change', () => {
+    selectedRole = picker.value;
+    try { sessionStorage.setItem(roleKey, selectedRole); } catch { /* Storage may be unavailable. */ }
+    refreshRoleHint();
+    onChange?.(selectedRole);
+  });
+}
+
 function addMessage(author, text) {
   const message = element('div', undefined, 'message ' + author);
   message.append(element('span', author === 'assistant' ? '测评助手' : '你', 'message-label'), element('p', text));
@@ -207,7 +222,6 @@ function renderReport(report, reportMode) {
   };
   byId('report-description').textContent = descriptions[reportMode];
   const role = selectedRole ?? (reportMode === 'sample' || reportMode === 'example' ? 'pm' : 'general');
-  byId('report-role').value = role;
   const guidance = getReportGuidance(report, role);
   const banner = element('section', undefined, 'result-hero');
   banner.setAttribute('aria-label', '本次测评等级');
@@ -262,7 +276,16 @@ function renderReport(report, reportMode) {
     learning.append(option);
   }
   const exercise = element('section', undefined, 'report-exercise');
-  exercise.append(iconHeading('h3', 'bullseye', '在岗位上练一次'), element('p', guidance.practice));
+  const exercisePicker = element('label', '按岗位看练习', 'role-picker');
+  const exerciseRole = element('select');
+  exerciseRole.id = 'report-role';
+  exercisePicker.append(exerciseRole);
+  const instructions = element('p', guidance.practice);
+  instructions.setAttribute('aria-live', 'polite');
+  configureRolePicker(exerciseRole, role, (value) => {
+    instructions.textContent = getReportGuidance(report, value).practice;
+  });
+  exercise.append(iconHeading('h3', 'bullseye', '在岗位上练一次'), exercisePicker, instructions);
   const courses = element('section', undefined, 'report-courses');
   const courseList = element('ul', undefined, 'course-list');
   courseList.setAttribute('role', 'list');
@@ -377,19 +400,7 @@ try {
   const stored = sessionStorage.getItem(roleKey);
   if (reportRoles.some(({ value }) => value === stored)) selectedRole = stored;
 } catch { /* Storage may be unavailable. */ }
-for (const picker of document.querySelectorAll('[data-role-picker]')) {
-  for (const { value, label } of reportRoles) {
-    const option = element('option', label);
-    option.value = value;
-    picker.append(option);
-  }
-  picker.addEventListener('change', () => {
-    selectedRole = picker.value;
-    try { sessionStorage.setItem(roleKey, selectedRole); } catch { /* Storage may be unavailable. */ }
-    refreshRoleHint();
-    if (picker.id === 'report-role') showReport(activeExampleLevel());
-  });
-}
+configureRolePicker(byId('assessment-role'), selectedRole ?? 'general');
 refreshRoleHint();
 byId('sample-button').addEventListener('click', () => start(true));
 byId('fill-sample').addEventListener('click', () => {
