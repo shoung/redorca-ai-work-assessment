@@ -74,8 +74,9 @@ export function createApp(provider = null) {
         json(response, 200, assessmentConfig(Boolean(provider)));
         return;
       }
-      if (request.method === 'GET' && pathname === '/api/report-example') {
-        json(response, 200, await createSampleReport());
+      const reportPath = /^\/api\/report-example(?:\/([1-6]))?$/.exec(pathname);
+      if (reportPath && request.method === 'GET') {
+        json(response, 200, await createSampleReport(Number(reportPath[1] ?? 3)));
         return;
       }
       if (request.method === 'POST' && pathname === '/api/interviews') {

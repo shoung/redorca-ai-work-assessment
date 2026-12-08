@@ -80,3 +80,18 @@ export const sampleAnswers = [
   '没有做过上线给同事持续使用的 AI 服务，这只是我自己整理交付周报的做法。',
   '还没有。我会人工发现错误并修改模板，目前没有固定评估集，也没有让系统自动修改。',
 ];
+
+const advancedSampleAnswers = [
+  '我给交付流程做了分工，因为清单备注多，让 AI 提取返修说明，用规则检查资产编号和版本字段，由美术组看画面，再按交接状态交给 PM 确认。我们用正常、版本缺失和重复记录各试跑了一次，校验发现异常就拦截并转人工处理。',
+  '我把交付查询工具上线给两个项目组的同事，每周看使用记录，也收集找不到旧版本的反馈。我和值班同事负责维护，用查询错误率监控，还做过回滚演练，切回之前的版本恢复服务。',
+  '我用固定样本对比交付检查的正确率，定位到返修件的版本判断有问题，修正后用同一批记录重测，通过率从八成升到九成。我们允许 AI 在沙箱自动提出修正，仅限整理检查说明，改规则要经理审批，误报超出门槛时会停止自动处理并回滚到已验收版本。',
+];
+
+export function sampleAnswersForLevel(level) {
+  if (!Number.isInteger(level) || level < 1 || level > 6) throw new RangeError('示例等级需在 L1 到 L6 之间。');
+  const answers = [...sampleAnswers];
+  if (level === 1) answers[1] = answers[1].split('。')[0] + '。';
+  if (level < 3) answers[2] = '我还没有把整段任务交给 AI。';
+  for (let index = 3; index < level; index++) answers[index] = advancedSampleAnswers[index - 3];
+  return answers;
+}

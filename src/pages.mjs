@@ -28,7 +28,8 @@ export function createPagesRequest(storage) {
 
   return async function request(path, method = 'GET', body) {
     if (path === '/api/config' && method === 'GET') return assessmentConfig();
-    if (path === '/api/report-example' && method === 'GET') return createSampleReport();
+    const reportPath = /^\/api\/report-example(?:\/([1-6]))?$/.exec(path);
+    if (reportPath && method === 'GET') return createSampleReport(Number(reportPath[1] ?? 3));
     if (path === '/api/interviews' && method === 'POST') {
       save({ id: crypto.randomUUID(), state: createInterview({ sample: body?.sample === true }) });
       return interviewView(entry.id, entry.state);

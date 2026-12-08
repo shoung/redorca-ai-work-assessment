@@ -160,11 +160,15 @@ progress::-moz-progress-bar { background: #ff756a; }
 .report-next li + li { margin-top: 5px; }
 .report-study, .report-exercise, .report-courses { margin-top: 13px; padding-top: 11px; border-top: 1px solid #ebc2be; }
 .report-study h3, .report-exercise h3, .report-courses h3 { margin-bottom: 4px; color: var(--red-deep); font-weight: 850; }
+.workflow-option { margin-top: 10px; border: 1px solid #ebc2be; border-radius: 6px; padding: 0 10px; background: var(--surface); }
+.workflow-option summary { min-height: 44px; padding-block: 9px; cursor: pointer; font-weight: 750; }
+.workflow-option ol { margin: 0 0 10px; }
 .report-courses ul { margin-top: 0; padding: 0; list-style: none; }
 .report-courses li { padding-block: 7px; }
 .report-courses li + li { margin-top: 0; border-top: 1px solid #ebc2be; }
 .report-courses li a { display: inline-block; padding-block: 4px; color: var(--red-deep); font-weight: 750; text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
 .report-courses li p { color: var(--muted); }
+.course-date { display: block; margin-bottom: 2px; color: var(--muted); font-size: var(--small); }
 .report-actions { margin-top: 23px; }
 
 @media (max-width: 800px) {

@@ -1,4 +1,4 @@
-import { levels, opening, rounds, sampleAnswers } from './rubric.mjs';
+import { levels, opening, rounds, sampleAnswers, sampleAnswersForLevel } from './rubric.mjs';
 
 export function assessmentConfig(ai = false) {
   return {
@@ -36,9 +36,9 @@ export async function advanceInterview(state, answer, provider) {
   return { ...state, answers, report: makeReport(answers, claims) };
 }
 
-export async function createSampleReport() {
+export async function createSampleReport(level = 3) {
   let state = createInterview({ sample: true });
-  for (const answer of sampleAnswers) state = await advanceInterview(state, answer);
+  for (const answer of sampleAnswersForLevel(level)) state = await advanceInterview(state, answer);
   return state.report;
 }
 

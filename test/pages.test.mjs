@@ -13,11 +13,14 @@ test('the Pages build supports a complete assessment and reload without a server
   const output = await mkdtemp(join(tmpdir(), 'assessment-pages-'));
   context.after(() => rm(output, { recursive: true, force: true }));
   await builder.buildPages(output);
-  assert.deepEqual((await readdir(output)).sort(), ['app.js', 'assessment', 'brand', 'index.html', 'report-guidance.js', 'styles.css']);
+  const exampleNames = Array.from({ length: 6 }, (_, index) => 'report-l' + (index + 1) + '.html');
+  assert.deepEqual((await readdir(output)).sort(), ['assets', 'brand', 'index.html', ...exampleNames]);
   const index = await readFile(join(output, 'index.html'), 'utf8');
   assert.match(index, /data-runtime="pages"/);
   assert.doesNotMatch(index, /(?:src|href)="\//);
-  const { createPagesRequest } = await import(pathToFileURL(join(output, 'assessment', 'pages.mjs')));
+  const assetPath = index.match(/src="\.\/(assets\/[a-f0-9]{12})\/app\.js"/)?.[1];
+  assert.ok(assetPath);
+  const { createPagesRequest } = await import(pathToFileURL(join(output, assetPath, 'assessment', 'pages.mjs')));
   const values = new Map();
   const storage = { getItem: (key) => values.get(key), setItem: (key, value) => values.set(key, value), removeItem: (key) => values.delete(key) };
   let request = createPagesRequest(storage);
@@ -26,6 +29,15 @@ test('the Pages build supports a complete assessment and reload without a server
   assert.equal(config.levels.length, 6);
   const example = await request('/api/report-example');
   assert.equal(example.level, 3);
+  for (const [index, name] of exampleNames.entries()) {
+    const level = index + 1;
+    const page = await readFile(join(output, name), 'utf8');
+    assert.ok(page.includes('data-example-level="' + level + '"'));
+    const report = await request('/api/report-example/' + level);
+    assert.equal(report.level, level);
+    assert.ok(report.evidence.length > 0);
+    assert.equal(report.next?.level, level < 6 ? level + 1 : undefined);
+  }
   let state = await request('/api/interviews', 'POST', { sample: false });
   const endpoint = '/api/interviews/' + state.id;
   for (const [step, answer] of sampleAnswers.entries()) {

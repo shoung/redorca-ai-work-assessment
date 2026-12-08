@@ -16,7 +16,7 @@ npm start
 
 打开 [本地测评](http://127.0.0.1:3000/)。点击「开始测评」回答自己的经历，或点击「体验示例访谈」逐轮填入游戏美术外包交付周报案例。该示例会得到 L3 任务委派。没有配置模型时，访谈和报告由本地规则生成。
 
-报告可选择主管、财务、行政、项目管理 PM 或人力资源 HR，按岗位查看可以实际动手的练习。学习方向参考 [AI 学院六级课程清单](https://ai.sat.cool/levels/all)，B 站链接指向同主题的公开选集。
+报告可选择主管、财务、行政、项目管理 PM、人力资源 HR 或翻译，按岗位查看可以实际动手的练习。学习方向参考 [AI 学院六级课程清单](https://ai.sat.cool/levels/all)，B 站链接指向同主题的公开选集，并注明发布时间。
 
 界面参考 [苏州赤虎鲸官网](https://www.redorcasz.com/) 的红黑标志，并在项目内保存官网标志与网站图标。设计流程参考 [Google Gemini 的前端设计技能](https://github.com/google-gemini/demolab/tree/main/skills/gemini-frontend-design)。
 

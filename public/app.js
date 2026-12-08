@@ -11,11 +11,12 @@ const exampleTools = chatLog.querySelector('.tool-examples');
 const roleHint = byId('role-hint');
 const initialQuestion = chatLog.querySelector('.message p').textContent;
 const isPages = document.documentElement.dataset.runtime === 'pages';
+const fixedExampleLevel = Number(document.documentElement.dataset.exampleLevel ?? 0);
 let pagesRequest;
 let config = { mode: 'demo', levels: [], opening: initialQuestion };
 let session;
 let busy = false;
-let exampleReport;
+const exampleReports = new Map();
 let selectedRole;
 
 function element(tag, text, className) {
@@ -58,9 +59,14 @@ function rememberSession() {
   }
 }
 
+function activeExampleLevel() {
+  return fixedExampleLevel || (location.hash === '#report-example' ? 3 : 0);
+}
+
 function selectRoute() {
   const route = location.hash.slice(1);
-  const selected = route === 'levels' || route === 'report-example' || (route === 'report' && session?.report)
+  const exampleLevel = activeExampleLevel();
+  const selected = exampleLevel ? 'report-example' : route === 'levels' || (route === 'report' && session?.report)
     ? route : 'assessment';
   const view = selected === 'report-example' ? 'report' : selected;
   for (const link of document.querySelectorAll('[data-route]')) {
@@ -68,7 +74,7 @@ function selectRoute() {
     else link.removeAttribute('aria-current');
   }
   for (const page of ['assessment', 'levels', 'report']) byId(page + '-view').hidden = page !== view;
-  if (view === 'report') showReport(selected === 'report-example');
+  if (view === 'report') showReport(exampleLevel);
   return view;
 }
 
@@ -90,7 +96,7 @@ function renderControls() {
   for (const id of ['start-button', 'sample-button', 'reset-button', 'skip-button', 'fill-sample', 'send-button', 'answer']) {
     byId(id).disabled = busy;
   }
-  document.querySelector('[data-route="report"]').hidden = !finished;
+  document.querySelector('[data-route="report"]').hidden = !finished || Boolean(fixedExampleLevel);
 }
 
 function refreshRoleHint() {
@@ -145,26 +151,28 @@ function renderLevels() {
   byId('levels-grid').replaceChildren(...cards);
 }
 
-async function showReport(isExample) {
-  byId('report-title').textContent = isExample ? '测评报告示例' : '你的测评报告';
-  byId('report-return').firstChild.textContent = isExample && !session ? '去做测评 ' : '返回对话 ';
-  if (!isExample) {
+async function showReport(exampleLevel) {
+  byId('report-title').textContent = exampleLevel ? 'L' + exampleLevel + ' 测评报告示例' : '你的测评报告';
+  byId('report-return').firstChild.textContent = exampleLevel && !session ? '去做测评 ' : '返回对话 ';
+  if (!exampleLevel) {
     renderReport(session.report, mode());
     return;
   }
   const content = byId('report-content');
-  byId('report-description').textContent = '游戏美术外包交付周报的模拟报告。';
+  byId('report-description').textContent = '以虚构的游戏美术外包交付为例。';
   content.replaceChildren(element('p', '正在载入报告示例…', 'report-loading'));
   try {
-    exampleReport ??= request('/api/report-example');
-    const report = await exampleReport;
-    if (location.hash === '#report-example') renderReport(report, 'example');
+    if (!exampleReports.has(exampleLevel)) {
+      exampleReports.set(exampleLevel, request('/api/report-example/' + exampleLevel));
+    }
+    const report = await exampleReports.get(exampleLevel);
+    if (activeExampleLevel() === exampleLevel) renderReport(report, 'example');
   } catch (error) {
-    exampleReport = undefined;
-    if (location.hash !== '#report-example') return;
+    exampleReports.delete(exampleLevel);
+    if (activeExampleLevel() !== exampleLevel) return;
     const retry = element('button', '重新载入', 'text-button');
     retry.type = 'button';
-    retry.addEventListener('click', () => showReport(true));
+    retry.addEventListener('click', () => showReport(exampleLevel));
     content.replaceChildren(element('p', errorText(error), 'report-loading'), retry);
   }
 }
@@ -174,7 +182,7 @@ function renderReport(report, reportMode) {
     ai: '这是你在这次对话中展现的能力。',
     demo: '这份演示报告根据你的回答和预设规则生成。',
     sample: '这份演示报告以美术外包交付周报为例。',
-    example: '游戏美术外包交付周报的模拟报告。',
+    example: '以虚构的游戏美术外包交付为例。',
   };
   byId('report-description').textContent = descriptions[reportMode];
   const role = selectedRole ?? (reportMode === 'sample' || reportMode === 'example' ? 'pm' : 'general');
@@ -221,6 +229,13 @@ function renderReport(report, reportMode) {
   const directions = element('ol');
   for (const direction of guidance.learning.directions) directions.append(element('li', direction));
   learning.append(element('h3', '建议先学'), directions);
+  for (const workflow of guidance.learning.workflows ?? []) {
+    const option = element('details', undefined, 'workflow-option');
+    const steps = element('ol');
+    for (const step of workflow.steps) steps.append(element('li', step));
+    option.append(element('summary', workflow.title), steps);
+    learning.append(option);
+  }
   const exercise = element('div', undefined, 'report-exercise');
   exercise.append(element('h3', '在岗位上练一次'), element('p', guidance.practice));
   const courses = element('section', undefined, 'report-courses');
@@ -231,7 +246,9 @@ function renderReport(report, reportMode) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     const item = element('li');
-    item.append(link, element('p', course.detail));
+    const publication = element('time', course.published + ' 发布', 'course-date');
+    publication.dateTime = course.published;
+    item.append(link, publication, element('p', course.detail));
     courseList.append(item);
   }
   const academy = element('a', '查看对应的 AI 学院课纲', 'text-button');
@@ -337,7 +354,7 @@ for (const picker of document.querySelectorAll('[data-role-picker]')) {
     selectedRole = picker.value;
     try { sessionStorage.setItem(roleKey, selectedRole); } catch { /* Storage may be unavailable. */ }
     refreshRoleHint();
-    if (picker.id === 'report-role') showReport(location.hash === '#report-example');
+    if (picker.id === 'report-role') showReport(activeExampleLevel());
   });
 }
 refreshRoleHint();
@@ -387,6 +404,12 @@ window.addEventListener('hashchange', () => {
   window.scrollTo(0, 0);
   if (route !== 'assessment') byId(route + '-title').focus({ preventScroll: true });
 });
+
+if (fixedExampleLevel) {
+  for (const link of document.querySelectorAll('a[href="#assessment"], a[href="#levels"], a[href="#report"]')) {
+    link.setAttribute('href', './' + link.getAttribute('href'));
+  }
+}
 
 async function restore() {
   busy = true;

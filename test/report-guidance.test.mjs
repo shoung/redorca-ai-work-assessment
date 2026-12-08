@@ -14,7 +14,9 @@ test('the art delivery example explains L3 in plain language and recommends L4 l
   assert.match(result.practice, /外包|交付|资产/);
   assert.equal(result.learning.level, 4);
   assert.equal(result.learning.academy, 'https://ai.sat.cool/levels/4');
-  assert.ok(result.learning.courses.some(({ url }) => url.includes('BV1ef421Q7NR')));
+  assert.ok(result.learning.courses.some(({ url }) => url.includes('BV1oPxR6EEda')));
+  assert.ok(result.learning.courses.some(({ url }) => url.includes('BV1pxYT65EWX')));
+  assert.deepEqual(result.learning.workflows.map(({ title }) => title), ['用 WorkBuddy', '用豆包工作']);
   assert.equal(result.evidence[0].quote, report.evidence[0].quote);
   assert.notEqual(result.evidence[0].text, report.evidence[0].text);
 });
@@ -28,14 +30,18 @@ test('all six study paths point directly to Bilibili and role changes leave the 
     assert.equal(result.learning.level, Math.min(level + 1, 6));
     assert.ok(result.learning.directions.length >= 2);
     assert.ok(result.learning.courses.length > 0);
-    for (const { url } of result.learning.courses) {
+    for (const { url, published } of result.learning.courses) {
       assert.match(url, /^https:\/\/www\.bilibili\.com\/video\/BV[A-Za-z0-9]+\//);
+      assert.match(published, /^\d{4}-\d{2}-\d{2}$/);
+      assert.ok(published >= '2026-07-08');
     }
   }
-  const roles = ['manager', 'finance', 'admin', 'pm', 'hr'];
+  const roles = ['manager', 'finance', 'admin', 'pm', 'hr', 'translator'];
   const practices = roles.map((role) => guidance.getReportGuidance(report, role).practice);
   assert.equal(new Set(practices).size, roles.length);
   assert.match(practices[1], /结算/);
   assert.match(practices[4], /入职/);
+  assert.match(practices[5], /译稿|术语/);
+  assert.equal(guidance.reportRoles.find(({ value }) => value === 'translator').label, '翻译');
   assert.equal(report.level, 3);
 });
