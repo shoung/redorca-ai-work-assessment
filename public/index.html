@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN" data-runtime="server">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f7">
+  <title>AI 职场力测评</title>
+  <link rel="icon" href="./brand/favicon.png" type="image/png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="#assessment">
+        <span class="brand-logo"><img src="./brand/logo.png" width="179" height="55" alt="Redorca 赤虎鲸"></span>
+        <span>AI 职场力测评</span>
+      </a>
+      <nav class="main-nav" aria-label="主导航">
+        <a href="#assessment" class="nav-item" data-route="assessment" aria-current="page">对话测评</a>
+        <a href="#levels" class="nav-item" data-route="levels">能力图谱</a>
+        <a href="#report-example" class="nav-item" data-route="report-example">报告示例</a>
+        <a href="#report" class="nav-item" data-route="report" hidden>我的报告</a>
+      </nav>
+      <span class="mode-tag" id="mode-tag">本地演示</span>
+    </div>
+  </header>
+
+  <main class="main-content" id="main-content" tabindex="-1">
+      <div id="assessment-view">
+        <section class="assessment-intro" aria-labelledby="assessment-title">
+          <div>
+            <h1 id="assessment-title">测一测你的<span> AI 职场力</span></h1>
+            <p>从一件真实的工作聊起，了解你目前展现的 AI 能力和下一步练习方向。</p>
+            <div class="intro-actions">
+              <button class="button button-primary" id="start-button" type="button"><span id="start-label">开始测评</span><span aria-hidden="true">→</span></button>
+              <button class="text-button" id="sample-button" type="button">体验示例访谈</button>
+            </div>
+          </div>
+          <a class="report-teaser" href="#report-example">
+            <span class="teaser-grade">L3</span>
+            <span class="teaser-label"><strong>查看报告示例</strong><small>任务委派</small></span>
+            <span class="teaser-arrow" aria-hidden="true">↗</span>
+          </a>
+        </section>
+
+        <div class="assessment-grid">
+          <section class="panel chat-panel" id="chat-panel" aria-labelledby="chat-title">
+            <div class="chat-header">
+              <span class="assistant-mark" aria-hidden="true"><img src="./brand/favicon.png" width="20" height="20" alt=""></span>
+              <div><h2 id="chat-title">AI 测评助手</h2><p id="chat-subtitle">准备就绪</p></div>
+              <button class="text-button reset-button" id="reset-button" type="button" hidden>重新开始</button>
+            </div>
+            <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="访谈消息">
+              <div class="message assistant">
+                <span class="message-label">测评助手</span>
+                <p>选一个最近用 AI 完成并实际交付的工作。你要做什么？用了什么工具，给了它哪些资料或要求？成果最后用在了哪里？</p>
+              </div>
+              <div class="tool-examples" aria-label="常见工具举例">
+                <span>常见工具</span>豆包、WorkBuddy、WPS AI、飞书
+              </div>
+            </div>
+            <form class="composer" id="composer">
+              <div id="chat-status" class="chat-status" role="status"></div>
+              <label class="sr-only" for="answer">输入回答</label>
+              <div class="input-wrap" id="input-wrap">
+                <textarea id="answer" rows="2" maxlength="1600" placeholder="描述一个你用 AI 完成的真实任务…" required></textarea>
+                <button class="send-button" id="send-button" type="submit" aria-label="发送回答"><i class="icon icon-send" aria-hidden="true"></i></button>
+              </div>
+              <div class="composer-foot">
+                <span id="keyboard-hint">按 Enter 发送，Shift + Enter 换行</span>
+                <button class="text-button" id="skip-button" type="button" hidden>没有相关经历</button>
+                <button class="text-button" id="fill-sample" type="button" hidden>填入示例回答</button>
+                <a class="button button-primary" href="#report" id="report-button" hidden>查看测评报告 <span aria-hidden="true">↗</span></a>
+              </div>
+              <p class="privacy-note">请隐去案例中的个人信息与公司内部数据。</p>
+            </form>
+          </section>
+
+          <aside class="panel progress-panel" aria-labelledby="progress-title">
+            <div class="progress-head"><h2 id="progress-title">访谈进度</h2><span class="progress-count" id="progress-count">0 <small>/ 6</small></span></div>
+            <progress id="progress-bar" value="0" max="6" aria-label="已完成的访谈轮数"></progress>
+            <ol id="progress-list" class="progress-list">
+              <li class="current" aria-current="step"><span>01</span>实际案例</li>
+              <li><span>02</span>核验与复用</li>
+              <li><span>03</span>任务委派</li>
+              <li><span>04</span>流程编排</li>
+              <li><span>05</span>服务运营</li>
+              <li><span>06</span>系统改进</li>
+            </ol>
+            <a class="panel-link" href="#levels">查看六级能力图谱 <span aria-hidden="true">↗</span></a>
+          </aside>
+        </div>
+      </div>
+
+      <section class="subpage" id="levels-view" aria-labelledby="levels-title" hidden>
+        <div class="subpage-head"><h1 id="levels-title" tabindex="-1">六级能力图谱</h1><p>从完成一个任务，到让 AI 系统持续改进。每一级都有可观察的实际做法。</p></div>
+        <div class="levels-grid" id="levels-grid"></div>
+        <a href="#assessment" class="button button-primary">返回对话测评 <span aria-hidden="true">→</span></a>
+      </section>
+
+      <section class="subpage report-view" id="report-view" aria-labelledby="report-title" hidden>
+        <div class="subpage-head"><h1 id="report-title" tabindex="-1">测评报告</h1><p id="report-description"></p></div>
+        <div id="report-content"></div>
+        <div class="report-actions">
+          <a class="button button-primary" id="report-return" href="#assessment">返回对话 <span aria-hidden="true">→</span></a>
+          <a class="text-button" href="#levels">查看能力图谱</a>
+        </div>
+      </section>
+      <footer class="footer"><span>苏州赤虎鲸 <span class="footer-separator">/</span> AI 职场力测评</span><span>基于实际工作经历</span></footer>
+  </main>
+</body>
+</html>
