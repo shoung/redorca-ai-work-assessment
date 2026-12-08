@@ -6,6 +6,7 @@ export async function buildPages(output = 'dist/pages') {
   await Promise.all(['assessment', 'brand'].map((name) => mkdir(join(output, name), { recursive: true })));
   const assets = [
     ['public/app.js', 'app.js'],
+    ['public/report-guidance.js', 'report-guidance.js'],
     ['public/styles.css', 'styles.css'],
     ['public/brand/logo.png', 'brand/logo.png'],
     ['public/brand/favicon.png', 'brand/favicon.png'],

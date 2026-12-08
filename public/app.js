@@ -1,18 +1,22 @@
+import { getReportGuidance, reportRoles } from './report-guidance.js';
+
 const byId = (id) => document.getElementById(id);
 const answer = byId('answer');
 const chatLog = byId('chat-log');
 const chatStatus = byId('chat-status');
 const sessionKey = 'work-assessment.session';
+const roleKey = 'work-assessment.role';
 const skipText = '我没有相关的实际经历。';
 const exampleTools = chatLog.querySelector('.tool-examples');
+const roleHint = byId('role-hint');
 const initialQuestion = chatLog.querySelector('.message p').textContent;
 const isPages = document.documentElement.dataset.runtime === 'pages';
-const modeLabels = { ai: 'AI 访谈', demo: isPages ? '网页演示' : '本地演示', sample: '示例访谈' };
 let pagesRequest;
 let config = { mode: 'demo', levels: [], opening: initialQuestion };
 let session;
 let busy = false;
 let exampleReport;
+let selectedRole;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -64,7 +68,6 @@ function selectRoute() {
     else link.removeAttribute('aria-current');
   }
   for (const page of ['assessment', 'levels', 'report']) byId(page + '-view').hidden = page !== view;
-  byId('mode-tag').textContent = selected === 'report-example' ? '示例报告' : modeLabels[mode()];
   if (view === 'report') showReport(selected === 'report-example');
   return view;
 }
@@ -75,7 +78,6 @@ function mode() {
 
 function renderControls() {
   const finished = Boolean(session?.report);
-  byId('mode-tag').textContent = location.hash === '#report-example' ? '示例报告' : modeLabels[mode()];
   byId('chat-subtitle').textContent = finished ? '访谈已完成' : !session ? '准备就绪' : '第 ' + (session.step + 1) + ' 轮访谈';
   byId('start-label').textContent = session ? (finished ? '查看我的报告' : '继续测评') : '开始测评';
   byId('sample-button').hidden = Boolean(session);
@@ -91,6 +93,13 @@ function renderControls() {
   document.querySelector('[data-route="report"]').hidden = !finished;
 }
 
+function refreshRoleHint() {
+  const profile = reportRoles.find(({ value }) => value === selectedRole);
+  byId('assessment-role').value = selectedRole ?? 'general';
+  roleHint.hidden = !profile?.example;
+  roleHint.textContent = profile?.example ? '例如，你可以' + profile.example : '';
+}
+
 function addMessage(author, text) {
   const message = element('div', undefined, 'message ' + author);
   message.append(element('span', author === 'assistant' ? '测评助手' : '你', 'message-label'), element('p', text));
@@ -104,7 +113,7 @@ function renderInterview() {
     addMessage('assistant', question);
     const reply = session?.answers[index];
     if (reply) addMessage('user', reply);
-    if (!step) chatLog.append(exampleTools);
+    if (!step) chatLog.append(exampleTools, roleHint);
   });
   if (session?.report) addMessage('assistant', '访谈已完成。你可以在测评报告里查看等级、回答依据和练习建议。');
   chatLog.scrollTop = chatLog.scrollHeight;
@@ -144,7 +153,7 @@ async function showReport(isExample) {
     return;
   }
   const content = byId('report-content');
-  byId('report-description').textContent = '电商运营周报案例生成的模拟报告。';
+  byId('report-description').textContent = '游戏美术外包交付周报的模拟报告。';
   content.replaceChildren(element('p', '正在载入报告示例…', 'report-loading'));
   try {
     exampleReport ??= request('/api/report-example');
@@ -162,12 +171,15 @@ async function showReport(isExample) {
 
 function renderReport(report, reportMode) {
   const descriptions = {
-    ai: '依据本次访谈中你描述的实际工作与交付情况。',
-    demo: isPages ? '网页演示结果，由浏览器内的规则生成。' : '本地演示结果，由关键词规则生成。',
-    sample: '示例访谈结果，由本地规则生成。',
-    example: '电商运营周报案例生成的模拟报告。',
+    ai: '这是你在这次对话中展现的能力。',
+    demo: '这份演示报告根据你的回答和预设规则生成。',
+    sample: '这份演示报告以美术外包交付周报为例。',
+    example: '游戏美术外包交付周报的模拟报告。',
   };
   byId('report-description').textContent = descriptions[reportMode];
+  const role = selectedRole ?? (reportMode === 'sample' || reportMode === 'example' ? 'pm' : 'general');
+  byId('report-role').value = role;
+  const guidance = getReportGuidance(report, role);
   const banner = element('section', undefined, 'result-hero');
   banner.setAttribute('aria-label', '本次测评等级');
   const grade = element('div', undefined, 'result-grade');
@@ -183,13 +195,13 @@ function renderReport(report, reportMode) {
     step.append(element('strong', 'L' + level.level), element('span', level.name));
     scale.append(step);
   }
-  outcome.append(element('h2', report.name), element('p', report.summary), scale);
+  outcome.append(element('h2', report.name), element('p', guidance.summary), scale);
   banner.append(grade, outcome);
   const columns = element('div', undefined, 'report-columns');
   const evidence = element('section', undefined, 'report-evidence');
-  evidence.append(element('h2', '判级依据'));
-  if (!report.evidence.length) evidence.append(element('p', '本次回答未提供足够的可引用证据。可以从一个实际用过的 AI 工作成果说起。'));
-  for (const item of report.evidence) {
+  evidence.append(element('h2', '为什么是这个等级'));
+  if (!guidance.evidence.length) evidence.append(element('p', '这次的回答里还找不到足够的例子。可以从一件实际做完的事聊起，比如整理周报或核对一张表。'));
+  for (const item of guidance.evidence) {
     const figure = element('figure');
     const caption = element('figcaption', undefined, 'evidence-caption');
     caption.append(element('span', '第 ' + item.answer + ' 轮'), element('strong', item.text));
@@ -200,14 +212,34 @@ function renderReport(report, reportMode) {
   if (report.next) {
     practice.append(element('h2', '迈向 L' + report.next.level + ' ' + report.next.name));
     const list = element('ul');
-    report.next.missing.forEach(({ text }) => list.append(element('li', text)));
-    practice.append(list);
+    guidance.missing.forEach(({ text }) => list.append(element('li', text)));
+    if (guidance.missing.length) practice.append(element('h3', '还可以补上'), list);
   } else {
-    practice.append(element('h2', '继续巩固'));
+    practice.append(element('h2', '把 L6 的做法用到更多项目'));
   }
+  const learning = element('section', undefined, 'report-study');
+  const directions = element('ol');
+  for (const direction of guidance.learning.directions) directions.append(element('li', direction));
+  learning.append(element('h3', '建议先学'), directions);
   const exercise = element('div', undefined, 'report-exercise');
-  exercise.append(element('h3', '下一步练习'), element('p', report.practice));
-  practice.append(exercise);
+  exercise.append(element('h3', '在岗位上练一次'), element('p', guidance.practice));
+  const courses = element('section', undefined, 'report-courses');
+  const courseList = element('ul');
+  for (const course of guidance.learning.courses) {
+    const link = element('a', course.title);
+    link.href = course.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    const item = element('li');
+    item.append(link, element('p', course.detail));
+    courseList.append(item);
+  }
+  const academy = element('a', '查看对应的 AI 学院课纲', 'text-button');
+  academy.href = guidance.learning.academy;
+  academy.target = '_blank';
+  academy.rel = 'noopener noreferrer';
+  courses.append(element('h3', 'B 站推荐课程'), courseList, academy);
+  practice.append(learning, exercise, courses);
   columns.append(evidence, practice);
   byId('report-content').replaceChildren(banner, columns);
 }
@@ -291,6 +323,24 @@ async function submit(reply) {
 }
 
 byId('start-button').addEventListener('click', () => start(false));
+try {
+  const stored = sessionStorage.getItem(roleKey);
+  if (reportRoles.some(({ value }) => value === stored)) selectedRole = stored;
+} catch { /* Storage may be unavailable. */ }
+for (const picker of document.querySelectorAll('[data-role-picker]')) {
+  for (const { value, label } of reportRoles) {
+    const option = element('option', label);
+    option.value = value;
+    picker.append(option);
+  }
+  picker.addEventListener('change', () => {
+    selectedRole = picker.value;
+    try { sessionStorage.setItem(roleKey, selectedRole); } catch { /* Storage may be unavailable. */ }
+    refreshRoleHint();
+    if (picker.id === 'report-role') showReport(location.hash === '#report-example');
+  });
+}
+refreshRoleHint();
 byId('sample-button').addEventListener('click', () => start(true));
 byId('fill-sample').addEventListener('click', () => {
   if (session?.sampleAnswer) answer.value = session.sampleAnswer;

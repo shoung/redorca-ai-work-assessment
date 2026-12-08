@@ -13,7 +13,7 @@ test('the Pages build supports a complete assessment and reload without a server
   const output = await mkdtemp(join(tmpdir(), 'assessment-pages-'));
   context.after(() => rm(output, { recursive: true, force: true }));
   await builder.buildPages(output);
-  assert.deepEqual((await readdir(output)).sort(), ['app.js', 'assessment', 'brand', 'index.html', 'styles.css']);
+  assert.deepEqual((await readdir(output)).sort(), ['app.js', 'assessment', 'brand', 'index.html', 'report-guidance.js', 'styles.css']);
   const index = await readFile(join(output, 'index.html'), 'utf8');
   assert.match(index, /data-runtime="pages"/);
   assert.doesNotMatch(index, /(?:src|href)="\//);

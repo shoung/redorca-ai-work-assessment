@@ -20,10 +20,8 @@
       <nav class="main-nav" aria-label="主导航">
         <a href="#assessment" class="nav-item" data-route="assessment" aria-current="page">对话测评</a>
         <a href="#levels" class="nav-item" data-route="levels">能力图谱</a>
-        <a href="#report-example" class="nav-item" data-route="report-example">报告示例</a>
         <a href="#report" class="nav-item" data-route="report" hidden>我的报告</a>
       </nav>
-      <span class="mode-tag" id="mode-tag">本地演示</span>
     </div>
   </header>
 
@@ -37,12 +35,10 @@
               <button class="button button-primary" id="start-button" type="button"><span id="start-label">开始测评</span><span aria-hidden="true">→</span></button>
               <button class="text-button" id="sample-button" type="button">体验示例访谈</button>
             </div>
+            <label class="role-picker" for="assessment-role">我的岗位
+              <select id="assessment-role" data-role-picker></select>
+            </label>
           </div>
-          <a class="report-teaser" href="#report-example">
-            <span class="teaser-grade">L3</span>
-            <span class="teaser-label"><strong>查看报告示例</strong><small>任务委派</small></span>
-            <span class="teaser-arrow" aria-hidden="true">↗</span>
-          </a>
         </section>
 
         <div class="assessment-grid">
@@ -55,11 +51,12 @@
             <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="访谈消息">
               <div class="message assistant">
                 <span class="message-label">测评助手</span>
-                <p>选一个最近用 AI 完成并实际交付的工作。你要做什么？用了什么工具，给了它哪些资料或要求？成果最后用在了哪里？</p>
+                <p>选一件最近用 AI 做完、实际用上的工作。你用了什么工具，给了它哪些资料或要求？最后做出来的东西用在哪里？</p>
               </div>
               <div class="tool-examples" aria-label="常见工具举例">
                 <span>常见工具</span>豆包、WorkBuddy、WPS AI、飞书
               </div>
+              <p class="role-hint" id="role-hint" hidden></p>
             </div>
             <form class="composer" id="composer">
               <div id="chat-status" class="chat-status" role="status"></div>
@@ -101,14 +98,19 @@
       </section>
 
       <section class="subpage report-view" id="report-view" aria-labelledby="report-title" hidden>
-        <div class="subpage-head"><h1 id="report-title" tabindex="-1">测评报告</h1><p id="report-description"></p></div>
+        <div class="subpage-head report-head">
+          <div><h1 id="report-title" tabindex="-1">测评报告</h1><p id="report-description"></p></div>
+          <label class="role-picker" for="report-role">按岗位看练习
+            <select id="report-role" data-role-picker></select>
+          </label>
+        </div>
         <div id="report-content"></div>
         <div class="report-actions">
           <a class="button button-primary" id="report-return" href="#assessment">返回对话 <span aria-hidden="true">→</span></a>
           <a class="text-button" href="#levels">查看能力图谱</a>
         </div>
       </section>
-      <footer class="footer"><span>苏州赤虎鲸 <span class="footer-separator">/</span> AI 职场力测评</span><span>基于实际工作经历</span></footer>
+      <footer class="footer"><span>苏州赤虎鲸 <span class="footer-separator">/</span> AI 职场力测评</span></footer>
   </main>
 </body>
 </html>

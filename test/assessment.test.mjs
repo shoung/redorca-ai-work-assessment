@@ -95,7 +95,9 @@ test('HTTP interview serves the page, rejects duplicate progress, resumes and is
   assert.equal(home.status, 200);
   const markup = await home.text();
   assert.match(markup, /AI 职场力测评/);
-  assert.match(markup, /href="#report-example"/);
+  assert.doesNotMatch(markup, /href="#report-example"|网页演示|基于实际工作经历/);
+  const guidance = await fetch(base + '/report-guidance.js');
+  assert.equal(guidance.status, 200);
   const brand = await fetch(base + '/brand/logo.png');
   assert.equal(brand.status, 200);
   assert.equal(brand.headers.get('content-type'), 'image/png');

@@ -10,6 +10,7 @@ const staticFiles = new Map([
   ['/', ['index.html', 'text/html']],
   ['/styles.css', ['styles.css', 'text/css']],
   ['/app.js', ['app.js', 'text/javascript']],
+  ['/report-guidance.js', ['report-guidance.js', 'text/javascript']],
   ['/brand/logo.png', ['brand/logo.png', 'image/png']],
   ['/brand/favicon.png', ['brand/favicon.png', 'image/png']],
 ]);

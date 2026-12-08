@@ -4,7 +4,7 @@
 
 ## 线上演示
 
-打开 [GitHub Pages](https://shoung.github.io/redorca-ai-work-assessment/) 完成六轮演示，或直接查看 [L3 报告示例](https://shoung.github.io/redorca-ai-work-assessment/#report-example)。GitHub Pages 版在浏览器内用规则生成结果，回答保存在当前标签页的会话中。使用模型追问和评审时，可按下方说明启动 Node 服务。
+打开 [GitHub Pages](https://shoung.github.io/redorca-ai-work-assessment/) 完成六轮演示。GitHub Pages 版在浏览器内用规则生成结果，回答保存在当前标签页的会话中。使用模型追问和评审时，可按下方说明启动 Node 服务。
 
 ## 本地体验
 
@@ -14,9 +14,9 @@
 npm start
 ```
 
-打开 [本地测评](http://127.0.0.1:3000/)。点击「开始测评」回答自己的经历，或点击「体验示例访谈」逐轮填入电商周报案例。该示例会得到 L3 任务委派。没有模型配置时，界面显示「本地演示」，用关键词规则跑通访谈和报告。
+打开 [本地测评](http://127.0.0.1:3000/)。点击「开始测评」回答自己的经历，或点击「体验示例访谈」逐轮填入游戏美术外包交付周报案例。该示例会得到 L3 任务委派。没有配置模型时，访谈和报告由本地规则生成。
 
-[查看 L3 模拟报告](http://127.0.0.1:3000/#report-example) 可直接浏览电商运营周报案例的判级依据、下一等级和练习建议。示例和实际测评共用报告版式。
+报告可选择主管、财务、行政、项目管理 PM 或人力资源 HR，按岗位查看可以实际动手的练习。学习方向参考 [AI 学院六级课程清单](https://ai.sat.cool/levels/all)，B 站链接指向同主题的公开选集。
 
 界面参考 [苏州赤虎鲸官网](https://www.redorcasz.com/) 的红黑标志，并在项目内保存官网标志与网站图标。设计流程参考 [Google Gemini 的前端设计技能](https://github.com/google-gemini/demolab/tree/main/skills/gemini-frontend-design)。
 
