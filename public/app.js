@@ -97,8 +97,11 @@ function mode() {
 
 function renderControls() {
   const finished = Boolean(session?.report);
-  byId('chat-subtitle').textContent = finished ? '访谈已完成' : !session ? '准备就绪' : '第 ' + (session.step + 1) + ' 轮访谈';
-  byId('start-label').textContent = session ? (finished ? '查看我的报告' : '继续测评') : '开始测评';
+  const reportLabel = session?.mode === 'sample' ? '示例报告' : '我的报告';
+  const subtitle = byId('chat-subtitle');
+  subtitle.hidden = !session;
+  subtitle.textContent = finished ? '访谈已完成' : session ? '第 ' + (session.step + 1) + ' 轮访谈' : '';
+  byId('start-label').textContent = session ? (finished ? '查看' + reportLabel : '继续测评') : '开始测评';
   byId('sample-button').hidden = Boolean(session);
   byId('reset-button').hidden = !session;
   byId('skip-button').hidden = !session || finished;
@@ -109,7 +112,9 @@ function renderControls() {
   for (const id of ['start-button', 'sample-button', 'reset-button', 'skip-button', 'fill-sample', 'send-button', 'answer']) {
     byId(id).disabled = busy;
   }
-  document.querySelector('[data-route="report"]').hidden = !finished || Boolean(fixedExampleLevel);
+  const reportLink = document.querySelector('[data-route="report"]');
+  reportLink.textContent = reportLabel;
+  reportLink.hidden = !finished || Boolean(fixedExampleLevel);
 }
 
 function refreshRoleHint() {
@@ -149,7 +154,6 @@ function renderInterview() {
     if (reply) addMessage('user', reply);
     if (!step) chatLog.append(exampleTools, roleHint);
   });
-  if (session?.report) addMessage('assistant', '访谈已完成。你可以在测评报告里查看等级、回答依据和练习建议。');
   chatLog.scrollTop = chatLog.scrollHeight;
   const bar = byId('progress-bar');
   bar.value = step;
@@ -188,14 +192,17 @@ function renderLevels() {
 }
 
 async function showReport(exampleLevel) {
-  byId('report-title').textContent = exampleLevel ? 'L' + exampleLevel + ' 测评报告示例' : '你的测评报告';
+  const reportMode = mode();
+  byId('report-title').textContent = exampleLevel
+    ? 'L' + exampleLevel + ' 测评报告示例'
+    : reportMode === 'sample' ? '测评报告示例' : '你的测评报告';
+  byId('report-description').hidden = Boolean(exampleLevel) || reportMode !== 'demo';
   byId('report-return').firstChild.textContent = exampleLevel && !session ? '去做测评 ' : '返回对话 ';
   if (!exampleLevel) {
-    renderReport(session.report, mode());
+    renderReport(session.report, reportMode);
     return;
   }
   const content = byId('report-content');
-  byId('report-description').textContent = '以虚构的游戏美术外包交付为例。';
   content.replaceChildren(element('p', '正在载入报告示例…', 'report-loading'));
   try {
     if (!exampleReports.has(exampleLevel)) {
@@ -214,13 +221,6 @@ async function showReport(exampleLevel) {
 }
 
 function renderReport(report, reportMode) {
-  const descriptions = {
-    ai: '这是你在这次对话中展现的能力。',
-    demo: '这份演示报告根据你的回答和预设规则生成。',
-    sample: '这份演示报告以美术外包交付周报为例。',
-    example: '以虚构的游戏美术外包交付为例。',
-  };
-  byId('report-description').textContent = descriptions[reportMode];
   const role = selectedRole ?? (reportMode === 'sample' || reportMode === 'example' ? 'pm' : 'general');
   const guidance = getReportGuidance(report, role);
   const banner = element('section', undefined, 'result-hero');
@@ -246,7 +246,7 @@ function renderReport(report, reportMode) {
   banner.append(grade, outcome);
   const evidence = element('section', undefined, 'report-evidence');
   evidence.append(iconHeading('h2', 'magnifying-glass', '为什么是这个等级'));
-  if (!guidance.evidence.length) evidence.append(element('p', '这次的回答里还找不到足够的例子。可以从一件实际做完的事聊起，比如整理周报或核对一张表。'));
+  if (!guidance.evidence.length) evidence.append(element('p', '要评到 L1，需要讲清给了 AI 什么资料或要求、结果怎么用，以及你怎么核对。'));
   for (const item of guidance.evidence) {
     const figure = element('figure');
     const caption = element('figcaption', undefined, 'evidence-caption');

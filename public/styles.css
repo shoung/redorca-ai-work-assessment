@@ -113,8 +113,7 @@ progress::-moz-progress-bar { background: #ff756a; }
 .progress-list .current { border-bottom-color: #683539; border-left: 2px solid #ff756a; padding-left: 6px; background: #512d31; color: #fff; font-weight: 800; }
 .progress-list .done span { color: #ff9c93; }
 .panel-link { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; color: #ffd5cf; }
-.footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin-top: 28px; padding-top: 13px; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--small); }
-.footer-separator { margin-inline: 3px; color: var(--red-deep); }
+.footer { margin-top: 28px; padding-top: 13px; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--small); }
 
 .subpage { min-height: 62vh; padding-top: clamp(28px, 5vw, 60px); }
 .subpage-head { margin-bottom: 23px; }
