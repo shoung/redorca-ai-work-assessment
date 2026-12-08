@@ -7,6 +7,7 @@ const chatStatus = byId('chat-status');
 const sessionKey = 'work-assessment.session';
 const roleKey = 'work-assessment.role';
 const skipText = '我没有相关的实际经历。';
+const levelIcons = ['seedling', 'copy', 'robot', 'sitemap', 'rocket', 'chart-line'];
 const exampleTools = chatLog.querySelector('.tool-examples');
 const roleHint = byId('role-hint');
 const initialQuestion = chatLog.querySelector('.message p').textContent;
@@ -24,6 +25,18 @@ function element(tag, text, className) {
   if (text !== undefined) node.textContent = text;
   if (className) node.className = className;
   return node;
+}
+
+function icon(name) {
+  const node = element('span', undefined, 'ui-icon fa-' + name);
+  node.setAttribute('aria-hidden', 'true');
+  return node;
+}
+
+function iconHeading(tag, name, label) {
+  const heading = element(tag, undefined, 'icon-heading');
+  heading.append(icon(name), element('span', label));
+  return heading;
 }
 
 async function request(path, method = 'GET', body) {
@@ -139,16 +152,24 @@ function renderInterview() {
 
 function renderLevels() {
   const cards = config.levels.map((level) => {
-    const card = element('article', undefined, 'level-card');
-    card.append(
+    const rung = element('li', undefined, 'level-rung');
+    const badge = element('span', undefined, 'level-badge');
+    badge.append(icon(levelIcons[level.level - 1]));
+    const card = element('div', undefined, 'level-card');
+    const title = element('h2');
+    title.append(
       element('span', 'L' + level.level, 'level-id'),
-      element('h2', level.name),
+      ' ' + level.name,
+    );
+    card.append(
+      title,
       element('p', level.summary),
       element('p', level.example, 'example'),
     );
-    return card;
+    rung.append(badge, card);
+    return rung;
   });
-  byId('levels-grid').replaceChildren(...cards);
+  byId('level-ascent').replaceChildren(...cards);
 }
 
 async function showReport(exampleLevel) {
@@ -196,18 +217,21 @@ function renderReport(report, reportMode) {
   const outcome = element('div', undefined, 'result-outcome');
   const scale = element('ol', undefined, 'result-scale');
   scale.setAttribute('aria-label', '六级能力路径');
+  scale.setAttribute('role', 'list');
   for (const level of config.levels) {
     const reached = level.level <= report.level;
+    const current = level.level === report.level;
     const step = element('li', undefined, reached ? 'reached' : undefined);
-    if (level.level === report.level) step.setAttribute('aria-current', 'step');
-    step.append(element('strong', 'L' + level.level), element('span', level.name));
+    if (current) step.setAttribute('aria-current', 'step');
+    const marker = element('span', undefined, 'scale-marker');
+    marker.append(icon(current ? 'flag-checkered' : reached ? 'check' : levelIcons[level.level - 1]));
+    step.append(marker, element('strong', 'L' + level.level), element('span', level.name, 'scale-name'));
     scale.append(step);
   }
   outcome.append(element('h2', report.name), element('p', guidance.summary), scale);
   banner.append(grade, outcome);
-  const columns = element('div', undefined, 'report-columns');
   const evidence = element('section', undefined, 'report-evidence');
-  evidence.append(element('h2', '为什么是这个等级'));
+  evidence.append(iconHeading('h2', 'magnifying-glass', '为什么是这个等级'));
   if (!guidance.evidence.length) evidence.append(element('p', '这次的回答里还找不到足够的例子。可以从一件实际做完的事聊起，比如整理周报或核对一张表。'));
   for (const item of guidance.evidence) {
     const figure = element('figure');
@@ -216,19 +240,20 @@ function renderReport(report, reportMode) {
     figure.append(caption, element('blockquote', item.quote));
     evidence.append(figure);
   }
-  const practice = element('aside', undefined, 'report-next');
-  if (report.next) {
-    practice.append(element('h2', '迈向 L' + report.next.level + ' ' + report.next.name));
+  const practice = element('section', undefined, 'report-next');
+  const nextTitle = report.next ? '迈向 L' + report.next.level + ' ' + report.next.name : '把 L6 的做法用到更多项目';
+  practice.append(iconHeading('h2', 'arrow-up', nextTitle));
+  if (guidance.missing.length) {
+    const gaps = element('section', undefined, 'report-gaps');
     const list = element('ul');
     guidance.missing.forEach(({ text }) => list.append(element('li', text)));
-    if (guidance.missing.length) practice.append(element('h3', '还可以补上'), list);
-  } else {
-    practice.append(element('h2', '把 L6 的做法用到更多项目'));
+    gaps.append(iconHeading('h3', 'list-check', '还可以补上'), list);
+    practice.append(gaps);
   }
   const learning = element('section', undefined, 'report-study');
   const directions = element('ol');
   for (const direction of guidance.learning.directions) directions.append(element('li', direction));
-  learning.append(element('h3', '建议先学'), directions);
+  learning.append(iconHeading('h3', 'graduation-cap', '建议先学'), directions);
   for (const workflow of guidance.learning.workflows ?? []) {
     const option = element('details', undefined, 'workflow-option');
     const steps = element('ol');
@@ -236,29 +261,37 @@ function renderReport(report, reportMode) {
     option.append(element('summary', workflow.title), steps);
     learning.append(option);
   }
-  const exercise = element('div', undefined, 'report-exercise');
-  exercise.append(element('h3', '在岗位上练一次'), element('p', guidance.practice));
+  const exercise = element('section', undefined, 'report-exercise');
+  exercise.append(iconHeading('h3', 'bullseye', '在岗位上练一次'), element('p', guidance.practice));
   const courses = element('section', undefined, 'report-courses');
-  const courseList = element('ul');
+  const courseList = element('ul', undefined, 'course-list');
+  courseList.setAttribute('role', 'list');
   for (const course of guidance.learning.courses) {
-    const link = element('a', course.title);
+    const link = element('a', undefined, 'course-card');
     link.href = course.url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    const item = element('li');
+    const cover = element('span', undefined, 'course-cover');
+    const image = element('img');
+    image.alt = '';
+    image.width = 480;
+    image.height = 270;
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.src = new URL('./' + course.cover, import.meta.url).href;
+    cover.append(image, icon('circle-play'));
+    const copy = element('div', undefined, 'course-copy');
     const publication = element('time', course.published + ' 发布', 'course-date');
     publication.dateTime = course.published;
-    item.append(link, publication, element('p', course.detail));
+    copy.append(element('strong', course.title, 'course-title'), publication, element('p', course.detail));
+    link.append(cover, copy);
+    const item = element('li');
+    item.append(link);
     courseList.append(item);
   }
-  const academy = element('a', '查看对应的 AI 学院课纲', 'text-button');
-  academy.href = guidance.learning.academy;
-  academy.target = '_blank';
-  academy.rel = 'noopener noreferrer';
-  courses.append(element('h3', 'B 站推荐课程'), courseList, academy);
+  courses.append(iconHeading('h3', 'circle-play', 'B 站推荐课程'), courseList);
   practice.append(learning, exercise, courses);
-  columns.append(evidence, practice);
-  byId('report-content').replaceChildren(banner, columns);
+  byId('report-content').replaceChildren(banner, evidence, practice);
 }
 
 async function begin(sample) {

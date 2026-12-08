@@ -13,7 +13,7 @@ test('the art delivery example explains L3 in plain language and recommends L4 l
   assert.match(result.summary, /把一段工作交给 AI/);
   assert.match(result.practice, /外包|交付|资产/);
   assert.equal(result.learning.level, 4);
-  assert.equal(result.learning.academy, 'https://ai.sat.cool/levels/4');
+  assert.ok(!Object.hasOwn(result.learning, 'academy'));
   assert.ok(result.learning.courses.some(({ url }) => url.includes('BV1oPxR6EEda')));
   assert.ok(result.learning.courses.some(({ url }) => url.includes('BV1pxYT65EWX')));
   assert.deepEqual(result.learning.workflows.map(({ title }) => title), ['用 WorkBuddy', '用豆包工作']);
@@ -30,8 +30,11 @@ test('all six study paths point directly to Bilibili and role changes leave the 
     assert.equal(result.learning.level, Math.min(level + 1, 6));
     assert.ok(result.learning.directions.length >= 2);
     assert.ok(result.learning.courses.length > 0);
-    for (const { url, published } of result.learning.courses) {
-      assert.match(url, /^https:\/\/www\.bilibili\.com\/video\/BV[A-Za-z0-9]+\//);
+    for (const { url, cover, published } of result.learning.courses) {
+      const video = url.match(/^https:\/\/www\.bilibili\.com\/video\/(BV[A-Za-z0-9]+)\//);
+      assert.ok(video);
+      const page = new URL(url).searchParams.get('p');
+      assert.equal(cover, 'course-covers/' + video[1] + (page ? '-p' + page : '') + '.webp');
       assert.match(published, /^\d{4}-\d{2}-\d{2}$/);
       assert.ok(published >= '2026-07-08');
     }

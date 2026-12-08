@@ -28,6 +28,7 @@ const bilibili = (id, title, detail, published, page) => ({
   detail,
   published,
   url: 'https://www.bilibili.com/video/' + id + '/' + (page ? '?p=' + page : ''),
+  cover: 'course-covers/' + id + (page ? '-p' + page : '') + '.webp',
 });
 
 const studyPaths = [
@@ -89,6 +90,8 @@ const studyPaths = [
     ],
   },
 ];
+
+export const courseCoverFiles = [...new Set(studyPaths.flatMap(({ courses }) => courses.map(({ cover }) => cover)))];
 
 const roleProfiles = {
   general: { label: '通用建议', example: '' },
@@ -177,6 +180,6 @@ export function getReportGuidance(report, role) {
     evidence: report.evidence.map(explain),
     missing: (report.next?.missing ?? []).map(explain),
     practice: profile.practices?.[level - 1] ?? report.practice,
-    learning: { level, ...studyPaths[level - 1], academy: 'https://ai.sat.cool/levels/' + level },
+    learning: { level, ...studyPaths[level - 1] },
   };
 }

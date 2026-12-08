@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
+import { courseCoverFiles } from './public/report-guidance.js';
 import { advanceInterview, assessmentConfig, createInterview, createSampleReport, interviewView } from './src/interview.mjs';
 import { createProvider } from './src/provider.mjs';
 
@@ -13,6 +14,9 @@ const staticFiles = new Map([
   ['/report-guidance.js', ['report-guidance.js', 'text/javascript']],
   ['/brand/logo.png', ['brand/logo.png', 'image/png']],
   ['/brand/favicon.png', ['brand/favicon.png', 'image/png']],
+  ['/icons/fa-solid-900.woff2', ['icons/fa-solid-900.woff2', 'font/woff2']],
+  ['/icons/LICENSE.txt', ['icons/LICENSE.txt', 'text/plain']],
+  ...courseCoverFiles.map((name) => ['/' + name, [name, 'image/webp']]),
 ]);
 
 class RequestError extends Error {

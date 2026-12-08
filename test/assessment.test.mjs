@@ -101,6 +101,12 @@ test('HTTP interview serves the page, rejects duplicate progress, resumes and is
   const brand = await fetch(base + '/brand/logo.png');
   assert.equal(brand.status, 200);
   assert.equal(brand.headers.get('content-type'), 'image/png');
+  const cover = await fetch(base + '/course-covers/BV1oPxR6EEda-p22.webp');
+  assert.equal(cover.status, 200);
+  assert.equal(cover.headers.get('content-type'), 'image/webp');
+  const font = await fetch(base + '/icons/fa-solid-900.woff2');
+  assert.equal(font.status, 200);
+  assert.equal(font.headers.get('content-type'), 'font/woff2');
   const started = await post('/api/interviews', { sample: true });
   assert.equal(started.status, 201);
   let state = await started.json();

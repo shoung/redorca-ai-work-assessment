@@ -20,6 +20,16 @@ test('the Pages build supports a complete assessment and reload without a server
   assert.doesNotMatch(index, /(?:src|href)="\//);
   const assetPath = index.match(/src="\.\/(assets\/[a-f0-9]{12})\/app\.js"/)?.[1];
   assert.ok(assetPath);
+  const css = await readFile(join(output, assetPath, 'styles.css'), 'utf8');
+  assert.match(css, /url\("\.\/icons\/fa-solid-900\.woff2"\)/);
+  const font = await readFile(join(output, assetPath, 'icons', 'fa-solid-900.woff2'));
+  assert.equal(font.toString('ascii', 0, 4), 'wOF2');
+  const { courseCoverFiles } = await import('../public/report-guidance.js');
+  assert.ok(courseCoverFiles.length > 0);
+  for (const path of courseCoverFiles) {
+    const cover = await readFile(join(output, assetPath, path));
+    assert.equal(cover.toString('ascii', 8, 12), 'WEBP');
+  }
   const { createPagesRequest } = await import(pathToFileURL(join(output, assetPath, 'assessment', 'pages.mjs')));
   const values = new Map();
   const storage = { getItem: (key) => values.get(key), setItem: (key, value) => values.set(key, value), removeItem: (key) => values.delete(key) };
